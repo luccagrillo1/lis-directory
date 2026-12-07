@@ -24,7 +24,7 @@ define( 'LIS_DIRECTORY_FILE', __FILE__ );
 
 /**
  * Turn whatever someone typed into a web-address field into a saved URL
- * (0.75.5). "livinginsandpoint.com", "www.foo.com" and "instagram.com/biz"
+ * (0.75.4). "livinginsandpoint.com", "www.foo.com" and "instagram.com/biz"
  * get https:// in front; anything that already has a scheme is left alone.
  */
 function lis_directory_normalize_url( $url ) {
