@@ -1443,6 +1443,35 @@
 	margin-left: auto;
 }
 
+.lis-listing-wizard-forward {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	margin-left: auto;
+}
+
+/* 0.75.5: quiet text button beside Continue on optional questions. */
+.lis-listing-wizard-skip {
+	padding: 10px 4px;
+	border: none;
+	background: none;
+	color: var(--lis-dir-wizard-skip-text, var(--lis-dir-color-text-muted, var(--lis-ink-600, #5C6159)));
+	font-family: var(--lis-dir-font-body, inherit);
+	font-size: 0.95em;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.lis-listing-wizard-skip:hover {
+	color: var(--lis-dir-color-text, var(--lis-ink-900, #1E211D));
+}
+
+.lis-listing-wizard-skip[hidden] {
+	display: none;
+}
+
 .lis-listing-wizard-next:hover {
 	background: var(--lis-dir-wizard-next-bg-hover, var(--lis-dir-btn-bg-hover, var(--lis-dir-color-accent-strong, var(--lis-pine-900, #16281F))));
 }

@@ -213,7 +213,47 @@ document.addEventListener( 'DOMContentLoaded', function () {
 				var seq = activeSequence();
 				goToPanel( seq[ seq.indexOf( panel ) + 1 ] );
 			} );
-			controls.appendChild( next );
+
+			// Optional questions (data-panel-skip="1") get a quiet "Skip"
+			// beside Continue while nothing's been entered yet (0.75.5).
+			// Once something's typed/picked it hides and Continue does the work.
+			var forward = document.createElement( 'div' );
+			forward.className = 'lis-listing-wizard-forward';
+			if ( panel.dataset.panelSkip ) {
+				var skip = document.createElement( 'button' );
+				skip.type = 'button';
+				skip.className = 'lis-listing-wizard-skip';
+				skip.textContent = 'Skip';
+				skip.addEventListener( 'click', function () {
+					var seq = activeSequence();
+					goToPanel( seq[ seq.indexOf( panel ) + 1 ] );
+				} );
+				var panelIsBlank = function () {
+					return ! Array.prototype.some.call( panel.querySelectorAll( 'input, textarea' ), function ( el ) {
+						var t = ( el.type || '' ).toLowerCase();
+						if ( 'hidden' === t || 'color' === t || 'button' === t || 'submit' === t || 'radio' === t ) {
+							return false;
+						}
+						if ( 'checkbox' === t ) {
+							return el.checked;
+						}
+						if ( 'file' === t ) {
+							return el.files && el.files.length > 0;
+						}
+						return '' !== String( el.value ).trim();
+					} );
+				};
+				var syncSkip = function () {
+					skip.hidden = ! panelIsBlank();
+				};
+				panel.addEventListener( 'input', syncSkip );
+				panel.addEventListener( 'change', syncSkip );
+				panel.syncSkip = syncSkip; // re-checked on arrival (Google fill, Back).
+				syncSkip();
+				forward.appendChild( skip );
+			}
+			forward.appendChild( next );
+			controls.appendChild( forward );
 
 			body.appendChild( controls );
 		} );
@@ -403,6 +443,9 @@ document.addEventListener( 'DOMContentLoaded', function () {
 			}
 			if ( targetPanel === reviewPanel ) {
 				renderReview();
+			}
+			if ( targetPanel.syncSkip ) {
+				targetPanel.syncSkip();
 			}
 
 			var outgoing = currentPanel;

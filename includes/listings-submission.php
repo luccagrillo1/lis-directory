@@ -209,21 +209,21 @@ function lis_directory_render_listing_submission_form_shortcode() {
 			</div>
 		</div>
 
-		<div class="lis-listing-panel" data-panel-section="Contact" data-panel-question="Where are you located?" data-google-fillable="true">
+		<div class="lis-listing-panel" data-panel-section="Contact" data-panel-question="Where are you located?" data-panel-skip="1" data-google-fillable="true">
 			<p>
 				<label for="lis_listing_address" class="screen-reader-text">Address</label>
 				<input type="text" id="lis_listing_address" name="lis_listing_address" />
 			</p>
 		</div>
 
-		<div class="lis-listing-panel" data-panel-section="Contact" data-panel-question="What's your phone number?" data-google-fillable="true">
+		<div class="lis-listing-panel" data-panel-section="Contact" data-panel-question="What's your phone number?" data-panel-skip="1" data-google-fillable="true">
 			<p>
 				<label for="lis_listing_phone" class="screen-reader-text">Phone</label>
 				<input type="text" id="lis_listing_phone" name="lis_listing_phone" />
 			</p>
 		</div>
 
-		<div class="lis-listing-panel" data-panel-section="Contact" data-panel-question="What's your website?" data-google-fillable="true">
+		<div class="lis-listing-panel" data-panel-section="Contact" data-panel-question="What's your website?" data-panel-skip="1" data-google-fillable="true">
 			<p>
 				<label for="lis_listing_website" class="screen-reader-text">Website</label>
 				<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" autocomplete="url" id="lis_listing_website" name="lis_listing_website" placeholder="yourbusiness.com" />
@@ -248,14 +248,14 @@ function lis_directory_render_listing_submission_form_shortcode() {
 			<div class="lis-listing-photos-preview" data-photos-preview data-photos-cover></div>
 		</div>
 
-		<div class="lis-listing-panel" data-panel-section="Photos &amp; Video" data-panel-question="Got a video?" data-panel-hint="Optional — YouTube or Vimeo link">
+		<div class="lis-listing-panel" data-panel-section="Photos &amp; Video" data-panel-question="Got a video?" data-panel-skip="1" data-panel-hint="Optional — YouTube or Vimeo link">
 			<p>
 				<label for="lis_listing_video_url" class="screen-reader-text">Video</label>
 				<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" id="lis_listing_video_url" name="lis_listing_video_url" placeholder="YouTube or Vimeo link" />
 			</p>
 		</div>
 
-		<div class="lis-listing-panel" data-panel-section="Branding" data-panel-question="Add your branding" data-panel-hint="All optional — but they unlock where your business can appear">
+		<div class="lis-listing-panel" data-panel-section="Branding" data-panel-question="Add your branding" data-panel-skip="1" data-panel-hint="All optional — but they unlock where your business can appear">
 			<p>
 				<label for="lis_pv_tagline">Tagline <span class="lis-listing-optional">(optional)</span></label>
 				<input type="text" id="lis_pv_tagline" name="lis_pv_tagline" placeholder="e.g. For all your insurance needs" />
@@ -304,14 +304,14 @@ function lis_directory_render_listing_submission_form_shortcode() {
 			</script>
 		</div>
 
-		<div class="lis-listing-panel" data-panel-section="Services" data-panel-question="What services do you offer?" data-panel-hint="One per line">
+		<div class="lis-listing-panel" data-panel-section="Services" data-panel-question="What services do you offer?" data-panel-skip="1" data-panel-hint="One per line">
 			<p>
 				<label for="lis_listing_services" class="screen-reader-text">Services</label>
 				<textarea id="lis_listing_services" name="lis_listing_services" rows="4" placeholder="Oil changes&#10;Tire rotation&#10;Brake inspection"></textarea>
 			</p>
 		</div>
 
-		<div class="lis-listing-panel" data-panel-section="Features" data-panel-question="Any special features?">
+		<div class="lis-listing-panel" data-panel-section="Features" data-panel-question="Any special features?" data-panel-skip="1">
 			<?php if ( ! empty( $feature_terms ) ) : ?>
 				<div class="lis-listing-submit-checkbox-grid">
 					<?php foreach ( $feature_terms as $feature ) : ?>
@@ -329,7 +329,7 @@ function lis_directory_render_listing_submission_form_shortcode() {
 			</p>
 		</div>
 
-		<div class="lis-listing-panel" data-panel-section="Social Media" data-panel-question="Where can people follow you?" data-panel-hint="All optional">
+		<div class="lis-listing-panel" data-panel-section="Social Media" data-panel-question="Where can people follow you?" data-panel-skip="1" data-panel-hint="All optional">
 			<p>
 				<label for="lis_listing_facebook">Facebook</label>
 				<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" id="lis_listing_facebook" name="lis_listing_facebook" placeholder="facebook.com/..." />

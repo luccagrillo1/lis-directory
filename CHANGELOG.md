@@ -1,3 +1,7 @@
+## [0.75.5] — 2026-12-06 — Skip on optional questions
+
+- Add-listing wizard: optional questions (address, phone, website, video, branding, services, features, social) get a quiet "Skip" beside Continue. It shows only while the question is blank and hides once something's entered. Panels opt in with `data-panel-skip="1"`.
+
 ## [0.75.4] — 2026-12-06 — Type a website without https://
 
 - Website fields take "livinginsandpoint.com" or "www.…" as typed. Chrome no longer blocks Continue with "Please enter a URL." (the inputs are text now, still with the phone URL keyboard).
