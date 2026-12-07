@@ -3,7 +3,7 @@
  * Plugin Name:       LIS Directory
  * Plugin URI:        https://livinginsandpoint.com
  * Description:       Vendor Showcase + a self-hosted listings framework (replacing Directorist over time, same approach as LIS Events replacing EventON) for Living in Sandpoint.
- * Version:           0.75.3
+ * Version:           0.75.4
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Lucca Grillo
@@ -17,10 +17,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'LIS_DIRECTORY_VERSION', '0.75.3' );
+define( 'LIS_DIRECTORY_VERSION', '0.75.4' );
 define( 'LIS_DIRECTORY_PATH', plugin_dir_path( __FILE__ ) );
 define( 'LIS_DIRECTORY_URL', plugin_dir_url( __FILE__ ) );
 define( 'LIS_DIRECTORY_FILE', __FILE__ );
+
+/**
+ * Turn whatever someone typed into a web-address field into a saved URL
+ * (0.75.4). "livinginsandpoint.com", "www.foo.com" and "instagram.com/biz"
+ * get https:// in front; anything that already has a scheme is left alone.
+ */
+function lis_directory_normalize_url( $url ) {
+	$url = trim( (string) $url );
+	if ( '' === $url ) {
+		return '';
+	}
+	if ( 0 === strpos( $url, '//' ) ) {
+		$url = 'https:' . $url;
+	} elseif ( ! preg_match( '#^[a-z][a-z0-9+.\-]*://#i', $url ) ) {
+		$url = 'https://' . $url;
+	}
+	return esc_url_raw( $url );
+}
 
 require_once LIS_DIRECTORY_PATH . 'includes/account-security.php';
 require_once LIS_DIRECTORY_PATH . 'includes/cpt.php';

@@ -1,3 +1,11 @@
+## [0.75.4] — 2026-12-06 — Type a website without https://
+
+- Website fields take "livinginsandpoint.com" or "www.…" as typed. Chrome no longer blocks Continue with "Please enter a URL." (the inputs are text now, still with the phone URL keyboard).
+- A light check still catches junk: no dot, or a space, gets "A web address, like sandpointbakery.com".
+- Saving adds https:// in front (`lis_directory_normalize_url()`), so links work. Before, WordPress would have added http://.
+- Same for video, social links, Showcase offer, Google link, and the job Company website / Application link. Job application links no longer get rejected for missing https://.
+- Placeholders say "yourbusiness.com" / "instagram.com/..." instead of "https://".
+
 ## [0.75.3] — 2026-11-23 — Typewriter without cursor
 
 - Testimonial typewriter: no blinking cursor, just the text typing out.

@@ -228,7 +228,7 @@ function lis_directory_render_listing_edit_form( $listing_id, $token = '' ) {
 		<div class="lis-listing-panel" data-panel-section="Contact" data-panel-question="What's your website?">
 			<p>
 				<label for="lis_listing_website" class="screen-reader-text">Website</label>
-				<input type="url" id="lis_listing_website" name="lis_listing_website" value="<?php echo esc_attr( get_post_meta( $listing_id, '_lis_listing_website', true ) ); ?>" placeholder="https://" />
+				<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" autocomplete="url" id="lis_listing_website" name="lis_listing_website" value="<?php echo esc_attr( get_post_meta( $listing_id, '_lis_listing_website', true ) ); ?>" placeholder="https://" />
 			</p>
 		</div>
 
@@ -269,7 +269,7 @@ function lis_directory_render_listing_edit_form( $listing_id, $token = '' ) {
 		<div class="lis-listing-panel" data-panel-section="Photos &amp; Video" data-panel-question="Got a video?" data-panel-hint="Optional — YouTube or Vimeo link">
 			<p>
 				<label for="lis_listing_video_url" class="screen-reader-text">Video</label>
-				<input type="url" id="lis_listing_video_url" name="lis_listing_video_url" value="<?php echo esc_attr( get_post_meta( $listing_id, '_lis_listing_video_url', true ) ); ?>" placeholder="YouTube or Vimeo link" />
+				<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" id="lis_listing_video_url" name="lis_listing_video_url" value="<?php echo esc_attr( get_post_meta( $listing_id, '_lis_listing_video_url', true ) ); ?>" placeholder="YouTube or Vimeo link" />
 			</p>
 		</div>
 
@@ -307,7 +307,7 @@ function lis_directory_render_listing_edit_form( $listing_id, $token = '' ) {
 			<div class="lis-listing-panel" data-panel-section="Vendor Showcase" data-panel-question="Running an offer?" data-panel-hint="Optional — a link visitors can follow from your listing page">
 				<p>
 					<label for="lis_listing_offer_url">Offer link</label>
-					<input type="url" id="lis_listing_offer_url" name="lis_listing_offer_url" value="<?php echo esc_attr( get_post_meta( $listing_id, '_lis_listing_offer_url', true ) ); ?>" placeholder="https://" />
+					<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" id="lis_listing_offer_url" name="lis_listing_offer_url" value="<?php echo esc_attr( get_post_meta( $listing_id, '_lis_listing_offer_url', true ) ); ?>" placeholder="https://" />
 				</p>
 				<p>
 					<label for="lis_listing_offer_label">Button text <span class="lis-listing-optional">(optional)</span></label>
@@ -377,7 +377,7 @@ function lis_directory_render_listing_edit_form( $listing_id, $token = '' ) {
 		<div class="lis-listing-panel" data-panel-section="Social Media" data-panel-question="Where can people follow you?" data-panel-hint="All optional">
 			<?php foreach ( array( 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'twitter' => 'X / Twitter', 'linkedin' => 'LinkedIn' ) as $network => $label ) : ?>
 				<p><label for="lis_listing_<?php echo esc_attr( $network ); ?>"><?php echo esc_html( $label ); ?></label>
-				<input type="url" id="lis_listing_<?php echo esc_attr( $network ); ?>" name="lis_listing_<?php echo esc_attr( $network ); ?>" value="<?php echo esc_attr( get_post_meta( $listing_id, "_lis_listing_{$network}", true ) ); ?>" /></p>
+				<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" id="lis_listing_<?php echo esc_attr( $network ); ?>" name="lis_listing_<?php echo esc_attr( $network ); ?>" value="<?php echo esc_attr( get_post_meta( $listing_id, "_lis_listing_{$network}", true ) ); ?>" /></p>
 			<?php endforeach; ?>
 		</div>
 
@@ -501,21 +501,21 @@ function lis_directory_handle_listing_update() {
 
 	update_post_meta( $listing_id, '_lis_listing_address', isset( $_POST['lis_listing_address'] ) ? sanitize_text_field( wp_unslash( $_POST['lis_listing_address'] ) ) : '' );
 	update_post_meta( $listing_id, '_lis_listing_phone', isset( $_POST['lis_listing_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['lis_listing_phone'] ) ) : '' );
-	update_post_meta( $listing_id, '_lis_listing_website', isset( $_POST['lis_listing_website'] ) ? esc_url_raw( wp_unslash( $_POST['lis_listing_website'] ) ) : '' );
+	update_post_meta( $listing_id, '_lis_listing_website', isset( $_POST['lis_listing_website'] ) ? lis_directory_normalize_url( wp_unslash( $_POST['lis_listing_website'] ) ) : '' );
 	update_post_meta( $listing_id, '_lis_listing_email', $email );
-	update_post_meta( $listing_id, '_lis_listing_video_url', ! empty( $_POST['lis_listing_video_url'] ) ? esc_url_raw( wp_unslash( $_POST['lis_listing_video_url'] ) ) : '' );
+	update_post_meta( $listing_id, '_lis_listing_video_url', ! empty( $_POST['lis_listing_video_url'] ) ? lis_directory_normalize_url( wp_unslash( $_POST['lis_listing_video_url'] ) ) : '' );
 	update_post_meta( $listing_id, '_lis_listing_services', ! empty( $_POST['lis_listing_services'] ) ? sanitize_textarea_field( wp_unslash( $_POST['lis_listing_services'] ) ) : '' );
 
 	foreach ( array( 'facebook', 'instagram', 'twitter', 'linkedin' ) as $network ) {
 		$field = "lis_listing_{$network}";
-		update_post_meta( $listing_id, "_{$field}", ! empty( $_POST[ $field ] ) ? esc_url_raw( wp_unslash( $_POST[ $field ] ) ) : '' );
+		update_post_meta( $listing_id, "_{$field}", ! empty( $_POST[ $field ] ) ? lis_directory_normalize_url( wp_unslash( $_POST[ $field ] ) ) : '' );
 	}
 
 	// Vendor Showcase offer — only reachable from a panel that's only shown
 	// while the listing has an active Showcase entry, but re-checked here too
 	// rather than trusting the form's own conditional rendering.
 	if ( function_exists( 'lis_directory_listing_is_active_showcase' ) && lis_directory_listing_is_active_showcase( $listing_id ) ) {
-		update_post_meta( $listing_id, '_lis_listing_offer_url', ! empty( $_POST['lis_listing_offer_url'] ) ? esc_url_raw( wp_unslash( $_POST['lis_listing_offer_url'] ) ) : '' );
+		update_post_meta( $listing_id, '_lis_listing_offer_url', ! empty( $_POST['lis_listing_offer_url'] ) ? lis_directory_normalize_url( wp_unslash( $_POST['lis_listing_offer_url'] ) ) : '' );
 		update_post_meta( $listing_id, '_lis_listing_offer_label', isset( $_POST['lis_listing_offer_label'] ) ? sanitize_text_field( wp_unslash( $_POST['lis_listing_offer_label'] ) ) : '' );
 	}
 

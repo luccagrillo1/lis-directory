@@ -226,7 +226,7 @@ function lis_directory_render_listing_submission_form_shortcode() {
 		<div class="lis-listing-panel" data-panel-section="Contact" data-panel-question="What's your website?" data-google-fillable="true">
 			<p>
 				<label for="lis_listing_website" class="screen-reader-text">Website</label>
-				<input type="url" id="lis_listing_website" name="lis_listing_website" placeholder="https://" />
+				<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" autocomplete="url" id="lis_listing_website" name="lis_listing_website" placeholder="yourbusiness.com" />
 			</p>
 		</div>
 
@@ -251,7 +251,7 @@ function lis_directory_render_listing_submission_form_shortcode() {
 		<div class="lis-listing-panel" data-panel-section="Photos &amp; Video" data-panel-question="Got a video?" data-panel-hint="Optional — YouTube or Vimeo link">
 			<p>
 				<label for="lis_listing_video_url" class="screen-reader-text">Video</label>
-				<input type="url" id="lis_listing_video_url" name="lis_listing_video_url" placeholder="YouTube or Vimeo link" />
+				<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" id="lis_listing_video_url" name="lis_listing_video_url" placeholder="YouTube or Vimeo link" />
 			</p>
 		</div>
 
@@ -332,19 +332,19 @@ function lis_directory_render_listing_submission_form_shortcode() {
 		<div class="lis-listing-panel" data-panel-section="Social Media" data-panel-question="Where can people follow you?" data-panel-hint="All optional">
 			<p>
 				<label for="lis_listing_facebook">Facebook</label>
-				<input type="url" id="lis_listing_facebook" name="lis_listing_facebook" placeholder="https://facebook.com/..." />
+				<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" id="lis_listing_facebook" name="lis_listing_facebook" placeholder="facebook.com/..." />
 			</p>
 			<p>
 				<label for="lis_listing_instagram">Instagram</label>
-				<input type="url" id="lis_listing_instagram" name="lis_listing_instagram" placeholder="https://instagram.com/..." />
+				<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" id="lis_listing_instagram" name="lis_listing_instagram" placeholder="instagram.com/..." />
 			</p>
 			<p>
 				<label for="lis_listing_twitter">X / Twitter</label>
-				<input type="url" id="lis_listing_twitter" name="lis_listing_twitter" placeholder="https://x.com/..." />
+				<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" id="lis_listing_twitter" name="lis_listing_twitter" placeholder="x.com/..." />
 			</p>
 			<p>
 				<label for="lis_listing_linkedin">LinkedIn</label>
-				<input type="url" id="lis_listing_linkedin" name="lis_listing_linkedin" placeholder="https://linkedin.com/..." />
+				<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" id="lis_listing_linkedin" name="lis_listing_linkedin" placeholder="linkedin.com/..." />
 			</p>
 		</div>
 
@@ -746,7 +746,7 @@ function lis_directory_handle_listing_submission() {
 	$description = isset( $_POST['lis_listing_description'] ) ? wp_kses_post( wp_unslash( $_POST['lis_listing_description'] ) ) : '';
 	$address     = isset( $_POST['lis_listing_address'] ) ? sanitize_text_field( wp_unslash( $_POST['lis_listing_address'] ) ) : '';
 	$phone       = isset( $_POST['lis_listing_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['lis_listing_phone'] ) ) : '';
-	$website     = isset( $_POST['lis_listing_website'] ) ? esc_url_raw( wp_unslash( $_POST['lis_listing_website'] ) ) : '';
+	$website     = isset( $_POST['lis_listing_website'] ) ? lis_directory_normalize_url( wp_unslash( $_POST['lis_listing_website'] ) ) : '';
 
 	if ( ! function_exists( 'wp_handle_upload' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -842,7 +842,7 @@ function lis_directory_handle_listing_submission() {
 	}
 
 	if ( ! empty( $_POST['lis_listing_video_url'] ) ) {
-		update_post_meta( $post_id, '_lis_listing_video_url', esc_url_raw( wp_unslash( $_POST['lis_listing_video_url'] ) ) );
+		update_post_meta( $post_id, '_lis_listing_video_url', lis_directory_normalize_url( wp_unslash( $_POST['lis_listing_video_url'] ) ) );
 	}
 	if ( ! empty( $_POST['lis_listing_services'] ) ) {
 		update_post_meta( $post_id, '_lis_listing_services', sanitize_textarea_field( wp_unslash( $_POST['lis_listing_services'] ) ) );
@@ -850,7 +850,7 @@ function lis_directory_handle_listing_submission() {
 	foreach ( array( 'facebook', 'instagram', 'twitter', 'linkedin' ) as $network ) {
 		$field = "lis_listing_{$network}";
 		if ( ! empty( $_POST[ $field ] ) ) {
-			update_post_meta( $post_id, "_{$field}", esc_url_raw( wp_unslash( $_POST[ $field ] ) ) );
+			update_post_meta( $post_id, "_{$field}", lis_directory_normalize_url( wp_unslash( $_POST[ $field ] ) ) );
 		}
 	}
 

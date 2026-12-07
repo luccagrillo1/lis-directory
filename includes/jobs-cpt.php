@@ -409,7 +409,7 @@ function lis_directory_validate_job_fields( array $src ) {
 		$errors[] = 'workplace';
 	}
 
-	$url   = isset( $src['lis_job_apply_url'] ) ? trim( $src['lis_job_apply_url'] ) : '';
+	$url   = isset( $src['lis_job_apply_url'] ) ? lis_directory_normalize_url( $src['lis_job_apply_url'] ) : '';
 	$email = isset( $src['lis_job_apply_email'] ) ? trim( $src['lis_job_apply_email'] ) : '';
 	if ( '' === $url && '' === $email ) {
 		$errors[] = 'apply';
@@ -461,7 +461,7 @@ function lis_directory_save_job_fields( $job_id, array $src ) {
 		update_post_meta( $job_id, '_lis_job_areas', array_values( array_intersect( lis_directory_job_area_choices(), $areas ) ) );
 	}
 	update_post_meta( $job_id, '_lis_job_company', $text( 'lis_job_company' ) );
-	update_post_meta( $job_id, '_lis_job_company_website', isset( $src['lis_job_company_website'] ) ? esc_url_raw( $src['lis_job_company_website'] ) : '' );
+	update_post_meta( $job_id, '_lis_job_company_website', isset( $src['lis_job_company_website'] ) ? lis_directory_normalize_url( $src['lis_job_company_website'] ) : '' );
 	if ( isset( $src['lis_job_listing_id'] ) ) {
 		$listing_id = ( $seeking || $gig ) ? 0 : lis_directory_job_valid_listing( (int) $src['lis_job_listing_id'], (int) get_post_field( 'post_author', $job_id ) );
 		if ( $listing_id ) {
@@ -482,7 +482,7 @@ function lis_directory_save_job_fields( $job_id, array $src ) {
 	$period = $text( 'lis_job_salary_period' );
 	update_post_meta( $job_id, '_lis_job_salary_period', isset( lis_directory_get_job_salary_periods()[ $period ] ) ? $period : '' );
 
-	update_post_meta( $job_id, '_lis_job_apply_url', isset( $src['lis_job_apply_url'] ) ? esc_url_raw( $src['lis_job_apply_url'] ) : '' );
+	update_post_meta( $job_id, '_lis_job_apply_url', isset( $src['lis_job_apply_url'] ) ? lis_directory_normalize_url( $src['lis_job_apply_url'] ) : '' );
 	update_post_meta( $job_id, '_lis_job_apply_email', isset( $src['lis_job_apply_email'] ) ? sanitize_email( $src['lis_job_apply_email'] ) : '' );
 
 	$deadline = $text( 'lis_job_deadline' );
@@ -513,7 +513,7 @@ function lis_directory_render_job_meta_box( $post ) {
 			<p class="description">"Looking for work" and "Local gig" posts use Company as the person's name.</p>
 		</td></tr>
 		<tr><th><label for="lis_job_company">Company</label></th><td><input type="text" class="regular-text" id="lis_job_company" name="lis_job_company" value="<?php echo esc_attr( $m( 'company' ) ); ?>" /></td></tr>
-		<tr><th><label for="lis_job_company_website">Company website</label></th><td><input type="url" class="regular-text" id="lis_job_company_website" name="lis_job_company_website" value="<?php echo esc_attr( $m( 'company_website' ) ); ?>" placeholder="https://" /></td></tr>
+		<tr><th><label for="lis_job_company_website">Company website</label></th><td><input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" class="regular-text" id="lis_job_company_website" name="lis_job_company_website" value="<?php echo esc_attr( $m( 'company_website' ) ); ?>" placeholder="https://" /></td></tr>
 		<tr><th><label for="lis_job_listing_id">Directory listing ID</label></th><td><input type="number" min="0" style="width:110px" id="lis_job_listing_id" name="lis_job_listing_id" value="<?php echo esc_attr( (int) $m( 'listing_id' ) ?: '' ); ?>" /> <?php $lid = lis_directory_job_listing_id( $post->ID ); if ( $lid ) : ?><a href="<?php echo esc_url( get_permalink( $lid ) ); ?>" target="_blank"><?php echo esc_html( get_the_title( $lid ) ); ?></a><?php endif; ?><p class="description">Connects a job to its business's Local Directory listing, so it shows under "Now hiring" there. Jobs only.</p></td></tr>
 		<tr><th><label for="lis_job_employment_type">Employment type</label></th><td>
 			<select id="lis_job_employment_type" name="lis_job_employment_type">
@@ -540,7 +540,7 @@ function lis_directory_render_job_meta_box( $post ) {
 				<?php endforeach; ?>
 			</select>
 		</td></tr>
-		<tr><th><label for="lis_job_apply_url">Apply URL</label></th><td><input type="url" class="regular-text" id="lis_job_apply_url" name="lis_job_apply_url" value="<?php echo esc_attr( $m( 'apply_url' ) ); ?>" placeholder="https://" /></td></tr>
+		<tr><th><label for="lis_job_apply_url">Apply URL</label></th><td><input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" class="regular-text" id="lis_job_apply_url" name="lis_job_apply_url" value="<?php echo esc_attr( $m( 'apply_url' ) ); ?>" placeholder="https://" /></td></tr>
 		<tr><th><label for="lis_job_apply_email">Apply email</label></th><td><input type="email" class="regular-text" id="lis_job_apply_email" name="lis_job_apply_email" value="<?php echo esc_attr( $m( 'apply_email' ) ); ?>" /><p class="description">At least one of Apply URL / Apply email.</p></td></tr>
 		<tr><th><label for="lis_job_skills">Skills (profiles)</label></th><td><input type="text" class="large-text" id="lis_job_skills" name="lis_job_skills" value="<?php echo esc_attr( $m( 'skills' ) ); ?>" placeholder="Snow removal, Hauling, Small repairs" /><p class="description">Looking-for-work posts only. Comma-separated, up to 10.</p></td></tr>
 		<tr><th>Works in (profiles)</th><td><input type="hidden" name="lis_job_areas_sent" value="1" />

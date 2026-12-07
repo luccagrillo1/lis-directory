@@ -372,7 +372,7 @@ function lis_directory_render_job_form_shortcode() {
 			<p><label for="lis_job_company"><?php echo $lbl( 'Company name *', 'Your name *', 'Your first name *' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
 			<input type="text" id="lis_job_company" name="lis_job_company" value="<?php echo esc_attr( $company ); ?>" required /></p>
 			<p data-kind-not="gig"><label for="lis_job_company_website"><?php echo $lbl( 'Company website', 'Website or portfolio' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <span class="lis-job-optional">(optional)</span></label>
-			<input type="url" id="lis_job_company_website" name="lis_job_company_website" value="<?php echo esc_attr( $meta( 'company_website' ) ); ?>" placeholder="https://" /></p>
+			<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" id="lis_job_company_website" name="lis_job_company_website" value="<?php echo esc_attr( $meta( 'company_website' ) ); ?>" placeholder="https://" /></p>
 			<p data-kind-not="gig"><label for="lis_job_logo"><?php echo $lbl( 'Logo', 'Photo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <span class="lis-job-optional">(optional — PNG or JPG, under 2MB)</span></label>
 			<?php if ( $job && has_post_thumbnail( $job->ID ) ) : ?>
 				<span class="lis-job-form-logo"><?php echo get_the_post_thumbnail( $job->ID, 'thumbnail' ); ?> <label><input type="checkbox" name="lis_job_remove_logo" value="1" /> Remove</label></span>
@@ -386,7 +386,7 @@ function lis_directory_render_job_form_shortcode() {
 			<p><label for="lis_job_apply_email"><?php echo $lbl( 'Application email', 'Your email', 'Your email' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
 			<input type="email" id="lis_job_apply_email" name="lis_job_apply_email" value="<?php echo esc_attr( $meta( 'apply_email' ) ); ?>" /></p>
 			<p><label for="lis_job_apply_url"><?php echo $lbl( 'Application link', 'Link <span class="lis-job-optional">(website, photos of your work, LinkedIn)</span>', 'Link <span class="lis-job-optional">(optional, e.g. photos or a sign-up sheet)</span>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></label>
-			<input type="url" id="lis_job_apply_url" name="lis_job_apply_url" value="<?php echo esc_attr( $meta( 'apply_url' ) ); ?>" placeholder="https://" /></p>
+			<input type="text" inputmode="url" autocapitalize="off" spellcheck="false" pattern="\s*\S*[^\s.]\.[^\s.]\S*\s*" title="A web address, like sandpointbakery.com" id="lis_job_apply_url" name="lis_job_apply_url" value="<?php echo esc_attr( $meta( 'apply_url' ) ); ?>" placeholder="https://" /></p>
 			<p class="lis-job-hint"><?php echo $lbl( 'Add at least one. Applicants go straight to you — we don\'t collect applications.', 'Add at least one. Employers contact you directly — it\'s shown on your post.', 'Add at least one. Neighbors contact you directly to offer a hand.' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
 			<p data-kind="hiring"<?php echo 'hiring' === $kind ? '' : ' hidden'; ?>><label for="lis_job_deadline">Application deadline <span class="lis-job-optional">(optional)</span></label>
 			<input type="date" id="lis_job_deadline" name="lis_job_deadline" value="<?php echo esc_attr( $meta( 'deadline' ) ); ?>" /></p>
