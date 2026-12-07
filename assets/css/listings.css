@@ -3202,3 +3202,39 @@ a.lis-account-stat:focus-visible {
 	.lis-listing-search select { font-size: 16px; }
 	.lis-listing-search-field-label { font-size: 13px; }
 }
+
+/* 0.76.0: free listing link — banner above Add Listing + the "Your free listing" plan step. */
+.lis-free-gift-banner {
+	max-width: 960px;
+	margin: 0 auto 24px;
+	padding: 16px 20px;
+	border-radius: var(--lis-dir-radius-container, var(--lis-radius-container, 12px));
+	background: var(--lis-dir-color-accent-soft, var(--lis-pine-50, #EEF3EF));
+	color: var(--lis-dir-color-text, var(--lis-ink-900, #1E211D));
+}
+
+.lis-free-gift-banner p {
+	margin: 0;
+}
+
+.lis-free-gift-banner .lis-free-gift-banner-title {
+	font-weight: 700;
+	margin-bottom: 4px;
+}
+
+.lis-free-gift-plan {
+	margin-top: 24px;
+	padding: 20px 18px;
+	border: 2px solid var(--lis-dir-color-accent, var(--lis-pine-700, #2C5240));
+	border-radius: var(--lis-dir-plan-card-radius, var(--lis-dir-radius-container, var(--lis-radius-container, 12px)));
+}
+
+.lis-free-gift-plan p {
+	margin: 0;
+}
+
+.lis-free-gift-plan .lis-free-gift-plan-name {
+	font-weight: 700;
+	font-size: 1.1em;
+	margin-bottom: 6px;
+}

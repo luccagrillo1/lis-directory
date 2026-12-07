@@ -1092,6 +1092,8 @@ function lis_directory_handle_featured_listing_order( $order_id ) {
 			wp_update_post( array( 'ID' => $listing_id, 'post_status' => 'publish' ) );
 		}
 		update_post_meta( $listing_id, '_lis_listing_paid_order_id', $order_id );
+		// 0.76.0: a free listing that starts paying stops being free (includes/free-listings.php).
+		do_action( 'lis_directory_listing_paid', $listing_id, $tier );
 
 		// A subscription now keeps this listing live (it drafts when the
 		// subscription ends — see the *_subscription_ended handlers), so drop any

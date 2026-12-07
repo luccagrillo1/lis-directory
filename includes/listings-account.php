@@ -378,6 +378,12 @@ function lis_directory_render_dashboard_shortcode() {
 						$plan_label     = $plan_tier_keys
 							? implode( ' + ', array_map( function ( $k ) use ( $plan_labels ) { return isset( $plan_labels[ $k ] ) ? $plan_labels[ $k ] : ucfirst( $k ); }, $plan_tier_keys ) )
 							: 'No Plan';
+						// 0.76.0: free listings (includes/free-listings.php).
+						if ( function_exists( 'lis_directory_is_free_listing' ) && lis_directory_is_free_listing( $listing->ID ) ) {
+							$free_until = (string) get_post_meta( $listing->ID, '_lis_listing_free_until', true );
+							$free_plan  = (string) get_post_meta( $listing->ID, '_lis_listing_free_plan', true );
+							$plan_label = ( 'featured' === $free_plan ? 'Featured' : 'Standard' ) . ', free' . ( '' !== $free_until ? ' until ' . lis_directory_free_until_label( $free_until ) : '' );
+						}
 						?>
 						<tr>
 							<td class="lis-listing-dashboard-title"><?php echo esc_html( get_the_title( $listing ) ); ?></td>

@@ -387,7 +387,10 @@ function lis_directory_render_listing_edit_form( $listing_id, $token = '' ) {
 		// saving goes on to checkout — otherwise there's no way to finish it.
 		$choose_plan = function_exists( 'lis_directory_listing_can_choose_plan' ) && lis_directory_listing_can_choose_plan( $listing_id );
 		$plan_html   = '';
-		if ( $choose_plan ) {
+		$edit_gift   = ( $choose_plan && function_exists( 'lis_directory_free_gift_for_listing' ) ) ? lis_directory_free_gift_for_listing( $listing_id ) : null;
+		if ( $edit_gift ) {
+			$plan_html = lis_directory_free_gift_plan_panel( $edit_gift ); // 0.76.0: draft started from a free listing link.
+		} elseif ( $choose_plan ) {
 			$pending_tiers = array_filter( explode( ',', (string) get_post_meta( $listing_id, '_lis_listing_pending_tier', true ) ) );
 			$pending_plan  = in_array( 'showcase', $pending_tiers, true ) ? 'showcase' : ( in_array( 'featured', $pending_tiers, true ) ? 'featured' : ( $pending_tiers ? 'standard' : '' ) );
 			$plan_html     = lis_directory_render_plan_step( $cat_terms, $pending_plan, (string) get_post_meta( $listing_id, '_lis_listing_pending_billing', true ) );
@@ -397,7 +400,7 @@ function lis_directory_render_listing_edit_form( $listing_id, $token = '' ) {
 			?>
 			<input type="hidden" name="lis_listing_choose_plan" value="1" />
 			<p class="lis-listing-real-submit">
-				<button type="submit" class="lis-listing-submit-button">Continue to checkout</button>
+				<button type="submit" class="lis-listing-submit-button"><?php echo $edit_gift ? 'Publish my free listing' : 'Continue to checkout'; ?></button>
 				<button type="submit" name="lis_listing_save_draft" value="1" class="lis-listing-draft-save" formnovalidate>Save &amp; finish later</button>
 			</p>
 		<?php else : ?>
@@ -472,11 +475,13 @@ function lis_directory_handle_listing_update() {
 	$billing           = 'year';
 	$vendor_term       = null;
 	$checkout_category = 0;
-	if ( $finishing ) {
+	$edit_gift = ( $finishing && function_exists( 'lis_directory_free_gift_for_listing' ) ) ? lis_directory_free_gift_for_listing( $listing_id ) : null;
+	if ( $finishing && ! $edit_gift ) {
 		$upgrades = lis_directory_read_plan_upgrades( wp_unslash( $_POST ) );
 		$billing  = lis_directory_plan_billing( $upgrades, lis_directory_requested_billing( $upgrades, wp_unslash( $_POST ) ) );
 		list( $vendor_term, $checkout_category ) = lis_directory_resolve_showcase_vendor_term( $upgrades, $term, $term_id, $errors );
-
+	}
+	if ( $finishing ) {
 		$kept_photos = array_filter( array_map( 'absint', explode( ',', (string) get_post_meta( $listing_id, '_lis_listing_gallery_ids', true ) ) ) );
 		if ( ! empty( $_POST['lis_listing_remove_photos'] ) ) {
 			$kept_photos = array_diff( $kept_photos, array_map( 'absint', (array) wp_unslash( $_POST['lis_listing_remove_photos'] ) ) );
@@ -577,6 +582,13 @@ function lis_directory_handle_listing_update() {
 
 	lis_directory_save_submitted_hours( $listing_id );
 	lis_directory_save_submitted_features( $listing_id );
+
+	// 0.76.0: finishing a draft made with a free listing link — publish, no checkout.
+	if ( $edit_gift && lis_directory_free_gift_redeem( $edit_gift['token'], $listing_id ) ) {
+		$add_url = function_exists( 'lis_directory_add_listing_url' ) ? lis_directory_add_listing_url() : '';
+		wp_safe_redirect( $add_url ? add_query_arg( 'lis_free_listing', $listing_id, $add_url ) : get_permalink( $listing_id ) );
+		exit;
+	}
 
 	if ( $finishing ) {
 		if ( in_array( 'showcase', $upgrades, true ) ) {

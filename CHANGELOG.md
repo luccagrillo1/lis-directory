@@ -1,3 +1,12 @@
+## [0.76.0] — 2026-12-07 — Free listings
+
+- **Give a free listing** (LIS Listings → Free listings): type their email, pick Standard or Featured and how long (3 months, 6 months, 1 year, 2 years, Forever), add an optional note. We email them a one-time link to Add Listing. With the link, the plan step reads "Your free listing" and Submit publishes straight away with no checkout. The free time starts when they publish. The link survives logging in or signing up (60-day cookie), and the sender gets an email when it's used. The page lists "Free right now" (with End free) and "Links sent" (Copy link / Resend / Cancel).
+- **Free listing toggle**: a "Free listing" box on every listing's edit screen. Tick it, pick a plan and a "Free until" date or Forever, and save; it publishes.
+- When it ends: a week before, the owner gets an email to pick a plan. On the end date the daily sweep drafts it like any expired listing, removes the free Featured, and emails them how to renew. Paying for a plan while free ends the free period, and the subscription takes over. Unticking the box (or End free) drafts it unless a paid plan keeps it live.
+- Free listings use the existing expiry (`_lis_listing_expiry` / never-expire), so My Listings shows the end date, "Keep it listed", and the Plan column reads "Standard, free until Dec 7, 2027".
+- New hooks: `lis_directory_listing_expired` (sweep), `lis_directory_listing_paid` (order handler).
+- Fixed in testing: changing a listing's status re-runs every listing box's save, which overwrote Featured / Never expires. The status now changes first, then the free fields are written.
+
 ## [0.75.5] — 2026-12-06 — Skip on optional questions
 
 - Add-listing wizard: optional questions (address, phone, website, video, branding, services, features, social) get a quiet "Skip" beside Continue. It shows only while the question is blank and hides once something's entered. Panels opt in with `data-panel-skip="1"`.

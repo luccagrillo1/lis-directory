@@ -75,6 +75,7 @@ function lis_directory_run_expiry_check() {
 	foreach ( $due as $listing_id ) {
 		wp_update_post( array( 'ID' => $listing_id, 'post_status' => 'draft' ) );
 		update_post_meta( $listing_id, '_lis_listing_expired', 1 );
+		do_action( 'lis_directory_listing_expired', $listing_id ); // 0.76.0: free listings (includes/free-listings.php).
 	}
 	return count( $due );
 }

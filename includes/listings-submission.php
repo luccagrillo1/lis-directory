@@ -56,12 +56,18 @@ function lis_directory_render_listing_submission_form_shortcode() {
 	wp_enqueue_script( 'lis-directory-listing-form-wizard', LIS_DIRECTORY_URL . 'assets/js/listing-form-wizard.js', array(), LIS_DIRECTORY_VERSION, true );
 	lis_directory_enqueue_places_autocomplete();
 
+	// 0.76.0: a free listing link (?lis_gift= or the cookie it leaves).
+	$gift = function_exists( 'lis_directory_free_gift_current' ) ? lis_directory_free_gift_current() : null;
+
 	if ( ! is_user_logged_in() ) {
 		ob_start();
+		if ( $gift ) {
+			echo lis_directory_free_gift_banner_html( $gift, false ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside.
+		}
 		?>
 		<p class="lis-listing-submit-login-required">
 			You need an account to submit a listing.
-			<a href="<?php echo esc_url( wp_login_url( get_permalink() ) ); ?>">Log in</a>
+			<a href="<?php echo esc_url( wp_login_url( $gift ? add_query_arg( 'lis_gift', $gift['token'], get_permalink() ) : get_permalink() ) ); ?>">Log in</a>
 			or <a href="<?php echo esc_url( wp_registration_url() ); ?>">register</a> first.
 		</p>
 		<?php
@@ -70,7 +76,7 @@ function lis_directory_render_listing_submission_form_shortcode() {
 
 	// 0.54.0: new accounts confirm their email before submitting (includes/account-security.php).
 	if ( function_exists( 'lis_account_email_confirmed' ) && ! lis_account_email_confirmed() ) {
-		return lis_account_confirm_notice_html( 'a listing' );
+		return ( $gift ? lis_directory_free_gift_banner_html( $gift, 'confirm' ) : '' ) . lis_account_confirm_notice_html( 'a listing' );
 	}
 
 	$current_url  = remove_query_arg( array( 'lis_listing_submitted', 'lis_listing_error', 'lis_listing_draft_saved' ) );
@@ -79,6 +85,15 @@ function lis_directory_render_listing_submission_form_shortcode() {
 	$feature_terms = lis_directory_get_public_feature_terms();
 
 	ob_start();
+
+	// 0.76.0: redeemed a free listing link — it's already live.
+	if ( ! empty( $_GET['lis_free_listing'] ) && function_exists( 'lis_directory_free_gift_done_html' ) ) {
+		$done = lis_directory_free_gift_done_html( absint( $_GET['lis_free_listing'] ) );
+		if ( '' !== $done ) {
+			echo $done; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside.
+			return ob_get_clean();
+		}
+	}
 
 	// On a successful submit we land here via a redirect (?lis_listing_submitted=1).
 	// Show a dedicated thank-you screen instead of the form — not a banner
@@ -141,6 +156,11 @@ function lis_directory_render_listing_submission_form_shortcode() {
 	if ( is_wp_error( $cat_terms ) || empty( $cat_terms ) ) {
 		echo lis_directory_card_admin_hint( 'No listing categories exist yet — create some under LIS Listings > Categories before showing this form.' ); // phpcs:ignore -- escaped inside helper.
 		return ob_get_clean();
+	}
+	?>
+	<?php
+	if ( $gift ) {
+		echo lis_directory_free_gift_banner_html( $gift ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside.
 	}
 	?>
 	<form class="lis-listing-submit-form" method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -348,7 +368,7 @@ function lis_directory_render_listing_submission_form_shortcode() {
 			</p>
 		</div>
 
-		<?php echo lis_directory_render_plan_step( $cat_terms ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
+		<?php echo $gift ? lis_directory_free_gift_plan_panel( $gift ) : lis_directory_render_plan_step( $cat_terms ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside. ?>
 
 		<p class="lis-listing-real-submit"><button type="submit" class="lis-listing-submit-button">Submit</button></p>
 	</form>
@@ -768,7 +788,9 @@ function lis_directory_handle_listing_submission() {
 	// Chosen plan (final wizard step, single-select tiers that each include the
 	// ones below — see lis_directory_read_plan_upgrades()). Skipped entirely for
 	// a "save as draft".
-	$upgrades = $is_draft ? array() : lis_directory_read_plan_upgrades( wp_unslash( $_POST ) );
+	// 0.76.0: a free listing link replaces the plan + checkout.
+	$gift     = ( ! empty( $_POST['lis_gift_token'] ) && function_exists( 'lis_directory_free_gift_usable' ) ) ? lis_directory_free_gift_usable( sanitize_text_field( wp_unslash( $_POST['lis_gift_token'] ) ) ) : null;
+	$upgrades = ( $is_draft || $gift ) ? array() : lis_directory_read_plan_upgrades( wp_unslash( $_POST ) );
 	// Standard/Featured are annual; Showcase is the buyer's monthly/annual pick.
 	$billing  = lis_directory_plan_billing( $upgrades, lis_directory_requested_billing( $upgrades, wp_unslash( $_POST ) ) );
 
@@ -791,10 +813,10 @@ function lis_directory_handle_listing_submission() {
 	// hook). If no purchasable product is configured yet, fall back to the
 	// original free pending flow so the form keeps working while products
 	// are still draft. Skipped for a draft save regardless.
-	$can_checkout = ( ! $is_draft && function_exists( 'lis_directory_build_listing_checkout_url' ) && '' !== lis_directory_build_listing_checkout_url( $upgrades, $billing, 0, $checkout_category ) );
+	$can_checkout = ( ! $is_draft && ! $gift && function_exists( 'lis_directory_build_listing_checkout_url' ) && '' !== lis_directory_build_listing_checkout_url( $upgrades, $billing, 0, $checkout_category ) );
 
 	// draft = "save & finish later" OR awaiting payment; pending = free fallback reviewed in admin.
-	$post_status = ( $is_draft || $can_checkout ) ? 'draft' : 'pending';
+	$post_status = ( $is_draft || $can_checkout || $gift ) ? 'draft' : 'pending';
 
 	$post_id = wp_insert_post( array(
 		'post_type'      => 'lis_listing',
@@ -856,6 +878,17 @@ function lis_directory_handle_listing_submission() {
 
 	lis_directory_save_submitted_hours( $post_id );
 	lis_directory_save_submitted_features( $post_id );
+
+	// 0.76.0: free listing link — publish now, no checkout. A draft save keeps
+	// the link on the draft so finishing it later (edit form) is free too.
+	if ( $gift ) {
+		if ( $is_draft ) {
+			update_post_meta( $post_id, '_lis_listing_gift_token', $gift['token'] );
+		} elseif ( lis_directory_free_gift_redeem( $gift['token'], $post_id ) ) {
+			wp_safe_redirect( add_query_arg( 'lis_free_listing', $post_id, remove_query_arg( 'lis_gift', $redirect_base ) ) );
+			exit;
+		}
+	}
 
 	// "Save & finish later": everything present is now stored on a draft the
 	// submitter owns. Send them to the confirmation screen with a link to resume
