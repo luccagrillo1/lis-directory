@@ -1,3 +1,14 @@
+## [0.77.0] — 2026-12-10 — New site search
+
+- **Header search**: the magnifying glass (desktop header, phone header, phone tab bar) grows into a search box in the header. As you type it suggests words ("pi" → pizza, pinochle) and shows the top matches by kind: best match, businesses, events, jobs. With nothing typed it shows a few things on this weekend. Enter or "See all" opens the results page. Arrow keys + Enter work; Esc closes.
+- **Results page** (`/?s=`, `templates/site-search.php`): best match on top (exact business name), then Businesses, Events grouped by day, Jobs & gigs, and Sandpoint Brief articles, each with "Open in the directory / calendar / work board". Its box searches in place as you type, no page reload; the address follows and Back steps through finished searches. No results → Post a Local Gig / Browse the directory / Know someone good?, plus this weekend's events.
+- **Ranking**: exact business name first; typos fixed to the closest word the site uses ("eichards", "panhandel cone"); a few synonyms (plumber → plumbing/handyman, coffee → cafe, pizza → pizzeria…); "this weekend", "tonight", "tomorrow", town names and "jobs" understood. Past events never show; filled or expired jobs never show (the work board's own query). Pages like Home, Sitemap and the Post a Job form are no longer in results.
+- **Page speed**: nothing loads with the page except a ~1 KB inline loader. `site-search.css/js` load once the page is idle (or right away if someone taps search first); the index (`/wp-json/lis-directory/v1/search-index`, cached 1 hour, rebuilt when a listing, event, job or post is saved) is fetched only when search opens or a search button is hovered.
+- **Events optional**: events come from LIS Events (`lis_events_query_range()`) when it's active; without it, search just has no events.
+- **Tracking**: GA4 `site_search` / `site_search_none` (via `window.lisTrack`, else gtag) with search_term, results, fixed, biz/ev/job counts and source (header/results). Only finished searches count (Enter, a pick, a result click, or 2 seconds after typing stops on the results page), never each keystroke.
+- **SEO**: results pages stay noindex, follow.
+- **Off switch**: LIS Listings → Site search. Off brings back the theme's old search untouched.
+
 ## [0.76.0] — 2026-12-07 — Free listings
 
 - **Give a free listing** (LIS Listings → Free listings): type their email, pick Standard or Featured and how long (3 months, 6 months, 1 year, 2 years, Forever), add an optional note. We email them a one-time link to Add Listing. With the link, the plan step reads "Your free listing" and Submit publishes straight away with no checkout. The free time starts when they publish. The link survives logging in or signing up (60-day cookie), and the sender gets an email when it's used. The page lists "Free right now" (with End free) and "Links sent" (Copy link / Resend / Cancel).
