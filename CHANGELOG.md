@@ -1,3 +1,8 @@
+## [0.77.1] — 2026-12-10 — Site search polish
+
+- Header search Cancel button (and the clear/Search buttons) stay white/pine on hover and focus; the theme's button hover rule was turning Cancel dark.
+- Live typing on the results page now sets the tab title in the same form the server uses (`"q" - Living in Sandpoint`).
+
 ## [0.77.0] — 2026-12-10 — New site search
 
 - **Header search**: the magnifying glass (desktop header, phone header, phone tab bar) grows into a search box in the header. As you type it suggests words ("pi" → pizza, pinochle) and shows the top matches by kind: best match, businesses, events, jobs. With nothing typed it shows a few things on this weekend. Enter or "See all" opens the results page. Arrow keys + Enter work; Esc closes.

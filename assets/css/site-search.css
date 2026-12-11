@@ -25,6 +25,12 @@
 .lis-ss-clear[hidden]{display:none}
 .lis-ss-go{all:unset;cursor:pointer;flex:none;height:42px;padding:0 18px;border-radius:999px;background:var(--ss-pine-700);color:#fff;font:700 15px/42px var(--ss-text)}
 @media (hover:hover) and (pointer:fine){.lis-ss-clear:hover{background:var(--ss-pine-100)}.lis-ss-go:hover{background:var(--ss-pine-600)}}
+/* the theme paints every button pine on hover/focus; keep ours */
+.lis-ss .lis-ss-x:is(:hover,:focus,:active){background:#fff!important;color:var(--ss-pine-700)!important;border-color:transparent!important}
+.lis-ss .lis-ss-clear:is(:focus,:active){background:transparent!important;color:var(--ss-soft)!important}
+.lis-ss .lis-ss-go:is(:focus,:active){background:var(--ss-pine-700)!important;color:#fff!important}
+.lis-ss .lis-ss-fixed button:is(:hover,:focus,:active){background:transparent!important;color:var(--ss-clay-700)!important}
+@media (hover:hover) and (pointer:fine){.lis-ss .lis-ss-x:hover{background:var(--ss-pine-100)!important}.lis-ss .lis-ss-clear:hover{background:var(--ss-pine-100)!important}.lis-ss .lis-ss-go:hover{background:var(--ss-pine-600)!important}}
 
 /* chips */
 .lis-ss-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px}

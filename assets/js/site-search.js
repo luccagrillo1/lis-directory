@@ -401,6 +401,7 @@
 	function page() {
 		var inp = PAGE.querySelector( '#lis-ss-q' ), top = PAGE.querySelector( '.lis-ss-top' ), body = PAGE.querySelector( '.lis-ss-body' ), clear = PAGE.querySelector( '.lis-ss-clear' );
 		var shown = PAGE.getAttribute( 'data-q' ) || '', committed = true, liveT = 0, idleT = 0;
+		var tm = document.title.match( /\s[–|-]\s[^–|-]*$/ ), tail = tm ? tm[0] : '';
 		reveal( body );
 		var ticking = false;
 		addEventListener( 'scroll', function () { if ( ticking ) return; ticking = true; requestAnimationFrame( function () { ticking = false; revealCheck(); } ); }, { passive: true } );
@@ -423,7 +424,7 @@
 				[].forEach.call( body.querySelectorAll( '[data-in]' ), function ( e ) { e.classList.add( e.getBoundingClientRect().top < innerHeight ? 'is-in' : 'is-wait' ); } );
 				if ( REDUCED ) [].forEach.call( body.querySelectorAll( '[data-in]' ), function ( e ) { e.classList.remove( 'is-wait' ); e.classList.add( 'is-in' ); } );
 				PAGE.setAttribute( 'data-q', v );
-				document.title = document.title.replace( /^.*?(\s[–|-]\s)/, ( v ? 'Search Results for “' + v + '”' : 'Search' ) + '$1' );
+				document.title = ( v ? '"' + v + '"' : 'Search' ) + tail;
 				crumb( v );
 				var u = new URL( location.href ); u.searchParams.set( 's', v );
 				history[ push && v !== shown ? 'pushState' : 'replaceState' ]( { lisq: v }, '', u );
